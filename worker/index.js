@@ -250,7 +250,7 @@ async function paginaEstatisticas(req, url, env, ctx) {
     })
     .transform(template);
   const headers = new Headers(resp.headers);
-  headers.set('Cache-Control', 'public, max-age=300');
+  headers.set('Cache-Control', 'no-cache'); // v1.7.1: HTML nunca fica guardado no celular
   return new Response(resp.body, { status: 200, headers });
 }
 
@@ -281,7 +281,7 @@ async function paginaComCards(req, env, ctx) {
     })
     .transform(template);
   const headers = new Headers(resp.headers);
-  headers.set('Cache-Control', todos.every((d) => d && !d.desatualizado) ? 'public, max-age=60' : 'no-store');
+  headers.set('Cache-Control', todos.every((d) => d && !d.desatualizado) ? 'no-cache' : 'no-store'); // v1.7.1: era max-age=60
   return new Response(resp.body, { status: 200, headers });
 }
 
@@ -343,7 +343,9 @@ async function paginaResultado(req, url, env, ctx) {
   const resp = rw.transform(template);
 
   const headers = new Headers(resp.headers);
-  headers.set('Cache-Control', n && !dados.ultimo ? 'public, max-age=86400' : dados.desatualizado ? 'no-store' : 'public, max-age=60');
+  // v1.7.1: HTML sempre revalidado (antes ficava até 1 dia no celular e misturava página velha com JS novo).
+  // Os dados da CAIXA continuam guardados no Worker, então isso não aumenta os pedidos à CAIXA.
+  headers.set('Cache-Control', dados.desatualizado ? 'no-store' : 'no-cache');
   return new Response(resp.body, { status: 200, headers });
 }
 

@@ -1,5 +1,15 @@
 # Changelog — Pimba
 
+## v1.7.1 — 2026-12-09
+Correção: no celular o site abria com uma versão antiga, e às vezes aparecia o Chrome antes do Pimba.
+- **Causa do site velho:** o HTML das páginas que passam pelo Worker (home, resultados, estatísticas) ia com `Cache-Control: public, max-age=60` a `86400` (concurso antigo: 1 dia), então o celular reaproveitava a página guardada, inclusive de versões anteriores do site. Além disso, o service worker pedia a página com o cache HTTP do celular no meio, e o Chrome do Android deixa a aba "congelada" e a mostra como estava dias antes ao voltar
+- **Worker:** todo HTML sai com `Cache-Control: no-cache` (o celular sempre confere com o servidor). Os dados da CAIXA continuam guardados no Worker, então não aumenta pedidos à CAIXA
+- **Service worker:** páginas pedidas com `cache: 'no-cache'`; só arquivos com `?v=<versão>` e fontes saem direto do cache, o resto vem da rede primeiro; ao ativar a versão nova, apaga os caches das anteriores (como antes)
+- **Navegador (`assets/js/app.js`):** ao voltar para a aba, pergunta se há versão nova do site; quando ela assume, a página recarrega (na hora se acabou de abrir, senão na próxima volta à aba). Home, resultados e estatísticas recarregam sozinhas depois de mais de 10 minutos escondidas ou restauradas pelo botão voltar
+- **Logo do Chrome antes do Pimba:** acontece com o ícone da tela inicial criado como *atalho* (fica com um selo pequeno do Chrome e abre o Chrome primeiro; ícones criados antes da v1.4.0, quando o site ainda não era app, são sempre assim). Agora, no celular, quando o Chrome permite instalar, aparece uma faixa "Instale o app do Pimba" no rodapé. O app instalado por ela fica sem o selo e abre direto com a tela do Pimba. A faixa some depois de instalar e, se fechada, volta só depois de 14 dias. Não aparece dentro do app Android
+- Nova seção em `docs/ANDROID.md` explicando os três casos (atalho com selo do Chrome, app sem a impressão SHA-256 no site, navegador) e como resolver cada um
+- 7 testes novos (89 no total)
+
 ## v1.7.0 — 2026-11-28
 Revisão do AdSense: em 26/11/2026 o Google reprovou o site por "anúncios em telas com conteúdo replicado" e "conteúdo de baixo valor". Esta versão ataca as duas causas.
 - **Causa principal (conteúdo replicado):** cada concurso antigo tinha a própria página indexável (`/resultados/<loteria>/<concurso>/`), ligada pelos botões "← Concurso anterior". São dezenas de milhares de páginas iguais à do resultado oficial da CAIXA, só com outros números, e todas carregavam o script do AdSense. Agora essas páginas continuam funcionando para quem quer conferir um concurso antigo, mas saem do Google (`noindex,follow`) e não carregam anúncio

@@ -101,6 +101,18 @@ app: {
 4. Faça o commit na `main` (ou me peça). O deploy publica `https://pimba.com.br/.well-known/assetlinks.json` sozinho. O build recusa impressão digital no formato errado, para não derrubar o app.
 5. Confira em: `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://pimba.com.br&relation=delegate_permission/common.handle_all_urls` (precisa aparecer `br.com.pimba.app`). Feche e abra o app: a barra some.
 
+## Aparece o logo do Chrome antes de abrir o Pimba (v1.7.1)
+
+Depende de como o Pimba foi parar na tela do celular:
+
+| Como abre | O que aparece | Como resolver |
+|---|---|---|
+| **Atalho** (Chrome > menu > "Adicionar à tela inicial" escolhendo "Criar atalho", ou instalado quando o Chrome não conseguiu gerar o app) | Ícone do Pimba com um **selo pequeno do Chrome** no canto, e o Chrome abre antes | Apague o ícone. Abra `pimba.com.br` no Chrome, menu (⋮) > **Instalar app** (ou "Adicionar à tela inicial" > **Instalar**). O ícone novo fica sem o selo e abre com a tela do Pimba (ícone e fundo azul), sem o Chrome |
+| **APK/AAB gerado no PWABuilder ou Bubblewrap** antes de colar a impressão digital no site | Barra de endereço ou tela do Chrome no topo, porque o site ainda não confirma que o app é dele (`/.well-known/assetlinks.json` responde 404) | Fazer o **Passo 4**: colar em `SITE.app.sha256` a impressão SHA-256 da chave que assinou o pacote (Play Console > Integridade do app; para um APK de teste do PWABuilder, a que está no `signing-key-info.txt`). Depois do deploy, fechar o app, limpar os dados do Chrome no app do Pimba (ou desinstalar e instalar de novo) |
+| **Direto no navegador**, digitando o endereço | Abertura do próprio Chrome | Não é do site. Use a opção "Instalar app" da primeira linha |
+
+Para conferir se o Passo 4 deu certo: `https://pimba.com.br/.well-known/assetlinks.json` tem que mostrar o nome do pacote e a impressão digital (e não "App Android ainda sem impressão digital").
+
 ## Passo 5. Produção
 
 Com conta pessoal: depois de 14 dias de teste fechado com 12 testadores, a Play libera o botão **Solicitar acesso à produção** no Painel. Responda o questionário, envie a mesma versão para **Produção** e aguarde a revisão (de algumas horas a alguns dias).
