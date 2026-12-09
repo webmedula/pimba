@@ -350,3 +350,10 @@ h3 { font-size: 1.15rem; margin: 1.2em 0 .5em; }
 .contato-box { background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); padding: 20px 22px; margin: 20px 0; }
 .contato-rotulo { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .contato-email { margin: 4px 0; font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
+
+/* v1.7.1 — faixa "Instale o app" no celular (aparece só quando o Chrome permite instalar) */
+.faixa-instalar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; padding: 10px 12px; border-radius: var(--raio); box-shadow: 0 8px 30px rgba(16, 25, 53, .35); }
+.faixa-instalar img { border-radius: 10px; flex: none; }
+.faixa-instalar p { margin: 0; flex: 1; font-size: .9rem; line-height: 1.3; }
+.faixa-instalar .btn { flex: none; }
+.faixa-fechar { background: none; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; padding: 4px 6px; cursor: pointer; }

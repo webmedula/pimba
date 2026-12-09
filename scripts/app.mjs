@@ -1,4 +1,4 @@
-// Pimba v1.4.0 — app: manifesto do PWA, service worker, assetlinks (TWA/Play Store) e "modo app".
+// Pimba v1.7.1 — app: manifesto do PWA, service worker, assetlinks (TWA/Play Store) e "modo app".
 // Usado pelo build (manifesto, sw.js) e pelo Worker (/.well-known/assetlinks.json). Sem dependências do Node.
 //
 // Regra da Play Store: app que não é operador licenciado de apostas não pode levar o usuário a comprar
@@ -77,8 +77,9 @@ export const SEM_CACHE_OFFLINE = ['/resultados/', '/estatisticas/', '/api/'];
 
 // Service worker. Estratégia:
 // - /api/*, /resultados/*, /estatisticas/*: sempre da rede; sem internet, mostra /offline/ (nunca resultado velho)
-// - outras páginas: rede primeiro; sem internet, a última cópia salva (conferidor, gerador, calendário...)
-// - /assets/*: cache e atualiza em segundo plano (os arquivos levam ?v=<versão>)
+// - outras páginas: rede primeiro (sem cache HTTP); sem internet, a última cópia salva (conferidor, gerador...)
+// - /assets/* com ?v=<versão> e fontes: cache primeiro (cada versão tem URL própria); outros /assets/: rede primeiro
+// - cache com o nome da versão: ao ativar, apaga os caches das versões anteriores e assume as abas abertas
 // - outros domínios (AdSense, Analytics): o service worker não mexe
 export function serviceWorker(versao) {
   return `// Pimba v${versao} — service worker (gerado por scripts/app.mjs)
@@ -98,6 +99,10 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// v1.7.1: página sempre pedida ao servidor, passando por cima do cache HTTP do celular (era a origem do
+// "site abre com versão antiga"). new Request(req, ...) mantém o redirect da navegação como o navegador espera.
+const daRede = (req) => fetch(new Request(req, { cache: 'no-cache' }));
+
 const offline = async () => (await caches.match('/offline/')) || new Response('Sem conexão', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 
 self.addEventListener('fetch', (e) => {
@@ -108,22 +113,34 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname === '/sw.js' || url.pathname.startsWith('/.well-known/')) return;
 
   if (url.pathname.startsWith('/assets/')) {
-    e.respondWith(caches.open(VERSAO).then(async (c) => {
-      const salvo = await c.match(req);
-      const rede = fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => salvo);
-      return salvo || rede;
-    }));
+    // v1.7.1: só arquivo com ?v=<versão> (ou fonte) sai direto do cache. O resto (imagens sem versão...) vem da
+    // rede primeiro e o cache fica só para quando não houver internet.
+    if (url.searchParams.has('v') || url.pathname.startsWith('/assets/fonts/')) {
+      e.respondWith(caches.open(VERSAO).then(async (c) => {
+        const salvo = await c.match(req);
+        if (salvo) return salvo;
+        const r = await fetch(req);
+        if (r.ok) c.put(req, r.clone());
+        return r;
+      }));
+    } else {
+      e.respondWith(
+        fetch(req)
+          .then((r) => { if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(req, copia)); } return r; })
+          .catch(async () => (await caches.match(req)) || Response.error()),
+      );
+    }
     return;
   }
 
   if (SEM_CACHE.some((p) => url.pathname.startsWith(p))) {
-    if (req.mode === 'navigate') e.respondWith(fetch(req).catch(offline));
+    if (req.mode === 'navigate') e.respondWith(daRede(req).catch(offline));
     return; // /api/: direto da rede; a página já mostra o aviso de erro
   }
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      daRede(req)
         .then((r) => {
           if (r.ok && !r.redirected) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(req, copia)); }
           return r;
