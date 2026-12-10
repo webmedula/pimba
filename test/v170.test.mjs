@@ -115,8 +115,9 @@ test('página de resultado já sai com texto próprio, FAQ, tabela de mais núme
 });
 
 test('anúncio só nas páginas de conteúdo; ferramentas, navegação e institucionais sem o script do AdSense', () => {
-  const com = ['/', '/resultados/mega-sena/', '/resultados/federal/', '/estatisticas/quina/', '/probabilidades/', `/blog/${ARTIGOS[0].slug}/`];
-  const sem = ['/resultados/', '/conferidor/', '/gerador/', '/boloes/', '/calendario/', '/calendario/mega-sena/', '/estatisticas/', '/blog/',
+  // v1.7.2: home, resultado e estatísticas de cada loteria também saíram (ver v172.test.mjs)
+  const com = ['/probabilidades/', `/blog/${ARTIGOS[0].slug}/`];
+  const sem = ['/', '/resultados/mega-sena/', '/resultados/federal/', '/estatisticas/quina/', '/resultados/', '/conferidor/', '/gerador/', '/boloes/', '/calendario/', '/calendario/mega-sena/', '/estatisticas/', '/blog/',
     '/sobre/', '/contato/', '/privacidade/', '/termos/', '/jogo-responsavel/', '/offline/'];
   for (const r of com) assert.ok(temAdsense(ler(r)), `deveria ter anúncio: ${r}`);
   for (const r of sem) assert.ok(!temAdsense(ler(r)), `não deveria ter anúncio: ${r}`);

@@ -1,5 +1,5 @@
 {
-  // Pimba v1.7.1 — Cloudflare Workers (v1.7.1: HTML sempre revalidado no celular; v1.7.0: "/" passa pelo Worker) (deploy automático a partir do GitHub)
+  // Pimba v1.7.2 — Cloudflare Workers (v1.7.2: anúncio só no blog e em Chances; v1.7.1: HTML sempre revalidado no celular; v1.7.0: "/" passa pelo Worker) (deploy automático a partir do GitHub)
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pimba",
   "main": "worker/index.js",
