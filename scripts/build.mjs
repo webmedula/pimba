@@ -63,6 +63,11 @@ const ctaWhats = () =>
 
 // v1.7.0: `anuncios: false` tira o script do AdSense da página. Telas de ferramenta, navegação, institucionais e
 // páginas finas não carregam anúncio (política do AdSense: anúncio só onde há conteúdo do editor).
+// v1.7.2: em 10/12/2026 o AdSense ainda apontava "anúncios em telas com conteúdo replicado". A home, as páginas de
+// resultado e as estatísticas de cada loteria mostram principalmente dados da CAIXA, então também ficam sem anúncio.
+// Anúncio agora só nos artigos do blog e em Chances (/probabilidades/), que são texto próprio do Pimba.
+// Sem anúncio, os espaços `aside.ad-slot` do corpo também saem.
+const semEspacoAnuncio = (html) => html.replace(/<aside class="ad-slot"[\s\S]*?<\/aside>/g, '');
 function layout({ titulo, descricao, rota, corpo, scripts = [], extraHead = '', robots = 'index,follow', ogTipo = 'website', anuncios = true }) {
   const canonical = `${SITE.url}${rota}`;
   const navHtml = NAV.map(([href, txt]) => `<a href="${href}"${rota.startsWith(href) ? ' aria-current="page"' : ''}>${txt}</a>`).join('');
@@ -107,7 +112,7 @@ ${extraHead}
   </div>
 </header>
 <main id="conteudo">
-${corpo}
+${anuncios ? corpo : semEspacoAnuncio(corpo)}
 </main>
 ${ctaWhats()}
 <footer class="rodape">
@@ -190,6 +195,7 @@ salvar('/', layout({
   descricao: 'Resultados das loterias da CAIXA atualizados: Mega-Sena, Lotofácil, Quina, +Milionária e mais. Confira sua aposta, gere números e veja as chances reais de ganhar.',
   rota: '/',
   scripts: ['home.js'],
+  anuncios: false, // v1.7.2
   extraHead: `<script type="application/ld+json">${JSON.stringify([
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Pimba', url: SITE.url, inLanguage: 'pt-BR' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqHome.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
@@ -310,6 +316,7 @@ for (const l of LOTERIAS) {
     descricao: `Resultado da ${l.nome} do último concurso com análise dos números, ganhadores e prêmios por faixa. Veja também como jogar, quanto custa e as chances reais.`,
     rota,
     scripts: ['resultado.js'],
+    anuncios: false, // v1.7.2
     extraHead: faq.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}</script>` : '',
     corpo: `
 <section class="secao">
@@ -566,6 +573,7 @@ for (const l of comEstatistica) {
     descricao: meta.description,
     rota,
     scripts: ['estatisticas.js'],
+    anuncios: false, // v1.7.2
     corpo: `
 <section class="secao">
   <div class="wrap layout-2">
@@ -789,7 +797,7 @@ pagTexto('/sobre', 'Sobre o Pimba', 'Quem faz o Pimba, de onde vêm os resultado
 <h2>Quem escreve</h2>
 <p>Os textos do blog são escritos e revisados pela Equipe Pimba, com base nas regras oficiais publicadas pela CAIXA e em cálculos que qualquer pessoa pode refazer. Quando uma regra, preço ou calendário muda, atualizamos as páginas e indicamos a data da atualização.</p>
 <h2>Como o Pimba se mantém</h2>
-<p>O site é gratuito e se mantém com anúncios exibidos pelo Google AdSense. Os anúncios são identificados como "Publicidade" e aparecem só nas páginas de conteúdo (resultados, estatísticas, chances e artigos), nunca nas ferramentas, nas páginas institucionais ou na página de bolões. Saiba como os anúncios usam cookies na <a href="/privacidade/">política de privacidade e cookies</a>.</p>
+<p>O site é gratuito e se mantém com anúncios exibidos pelo Google AdSense. Os anúncios são identificados como "Publicidade" e aparecem só nos artigos do blog e na página de chances, nunca nos resultados, nas ferramentas, nas páginas institucionais ou na página de bolões. Saiba como os anúncios usam cookies na <a href="/privacidade/">política de privacidade e cookies</a>.</p>
 <p>O Pimba também divulga os bolões oficiais de uma lotérica parceira credenciada pela CAIXA, a ${esc(SITE.parceiro?.nome || 'lotérica parceira')}. A compra das cotas acontece sempre no canal oficial da CAIXA ou na própria lotérica, com recibo oficial. Veja a página de <a href="/boloes/">bolões</a>.</p>
 <h2>Fale com a gente</h2>
 <p>Dúvidas, sugestões, correções ou parcerias: ${emailLink ? `escreva para ${emailLink} ou ` : ''}veja a página de <a href="/contato/">contato</a>.</p>`,
@@ -841,7 +849,7 @@ pagTexto('/privacidade', 'Política de privacidade e cookies', 'Como o Pimba tra
   <li>Com os cookies de publicidade, o Google e seus parceiros podem mostrar anúncios com base nas suas visitas ao Pimba e a outros sites da internet.</li>
   <li>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" rel="noopener" target="_blank">Configurações de anúncios do Google</a>. Também pode desativar cookies de outros fornecedores de publicidade personalizada em <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">aboutads.info</a>.</li>
   <li>Veja como o Google usa os dados dos sites parceiros em <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" rel="noopener" target="_blank">policies.google.com/technologies/partner-sites</a>.</li>
-  <li>Os anúncios são do Google e de anunciantes. O Pimba não escolhe cada anúncio, não vende apostas e não tem relação com os anunciantes. Os anúncios aparecem só nas páginas de conteúdo, nunca nas ferramentas nem na página de bolões.</li>
+  <li>Os anúncios são do Google e de anunciantes. O Pimba não escolhe cada anúncio, não vende apostas e não tem relação com os anunciantes. Os anúncios aparecem só nos artigos do blog e na página de chances, nunca nos resultados, nas ferramentas nem na página de bolões.</li>
 </ul>
 <h2>Estatísticas de visitas (Google Analytics)</h2>
 <p>Se ativado, o Google Analytics conta visitas e páginas mais vistas de forma agregada, para sabermos o que melhorar. Você pode bloqueá-lo com o <a href="https://tools.google.com/dlpage/gaoptout?hl=pt-BR" rel="noopener" target="_blank">complemento de desativação do Google Analytics</a>.</p>

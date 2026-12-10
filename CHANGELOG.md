@@ -1,5 +1,14 @@
 # Changelog — Pimba
 
+## v1.7.2 — 2026-12-10
+Revisão do AdSense: em 10/12/2026 o site continuava "Requer atenção", agora com um motivo só, "anúncios veiculados pelo Google em telas com conteúdo replicado". O "conteúdo de baixo valor" saiu da lista depois da v1.7.0.
+- **Causa que sobrou:** a home e as páginas de resultado de cada loteria (`/resultados/<loteria>/`) estavam no Google e com o script do AdSense, mas o conteúdo principal delas é o resultado da CAIXA (a página da loteria repete o último concurso, que já estava `noindex` e sem anúncio). As estatísticas de cada loteria também são, na maior parte, tabelas feitas com os dados da CAIXA
+- **Anúncio só no conteúdo próprio:** o script do AdSense agora fica só nos artigos do blog e em Chances (`/probabilidades/`). Saiu da home, de `/resultados/<loteria>/` e de `/estatisticas/<loteria>/`. As páginas continuam no Google, iguais para o visitante
+- Página sem anúncio perde também os espaços de anúncio (`aside.ad-slot`), mesmo quando houver ID de bloco configurado
+- Sobre e Privacidade atualizados com os lugares onde o anúncio aparece
+- Próximo passo: pedir nova revisão no AdSense uns 3 dias após o deploy. Se aprovar, os anúncios podem voltar aos poucos para as páginas de resultado
+- 5 testes novos
+
 ## v1.7.1 — 2026-12-09
 Correção: no celular o site abria com uma versão antiga, e às vezes aparecia o Chrome antes do Pimba.
 - **Causa do site velho:** o HTML das páginas que passam pelo Worker (home, resultados, estatísticas) ia com `Cache-Control: public, max-age=60` a `86400` (concurso antigo: 1 dia), então o celular reaproveitava a página guardada, inclusive de versões anteriores do site. Além disso, o service worker pedia a página com o cache HTTP do celular no meio, e o Chrome do Android deixa a aba "congelada" e a mostra como estava dias antes ao voltar
