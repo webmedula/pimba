@@ -1,4 +1,4 @@
-// Pimba v1.2.0 (modo app na v1.4.0) — bloco da lotérica parceira (usado na home e em /boloes/).
+// Pimba v1.2.0 (modo app na v1.4.0; link direto da lotérica na v1.8.0) — bloco da lotérica parceira (usado na home e em /boloes/).
 // Regra: o Pimba NÃO vende cotas. Só divulga e manda o cliente para o canal oficial
 // (portal/app Loterias CAIXA ou o balcão da lotérica), onde ele recebe o recibo oficial.
 import { esc } from '../assets/js/render.js';
@@ -10,8 +10,19 @@ export const zap = (num, msg) => `https://wa.me/${num}?text=${encodeURIComponent
 
 export const parceiroAtivo = (p) => Boolean(p && p.ativo && p.nome);
 
-// Link do botão "comprar cota": o link direto da lotérica, se houver; senão, o portal oficial.
-export const linkCota = (p) => (p.linkBoloesCaixa || PORTAL_CAIXA);
+// v1.8.0: página de bolões de UMA lotérica no portal Loterias CAIXA. O portal aceita o código da
+// lotérica com 6 dígitos (ex.: lotérica 10.008414-x → 008414) na rota #/bolao-caixa/<código>.
+// Formato visto em links que as próprias lotéricas divulgam (ex.: .../silce-web/#/bolao-caixa/001534).
+// Não há rota pública conhecida por loteria: o cliente escolhe Mega-Sena, Lotofácil etc. na própria página.
+export const linkBoloesLoterica = (codigo) => {
+  const c = String(codigo || '').replace(/\D/g, '');
+  if (!c) return '';
+  if (c.length > 6) throw new Error(`parceiro.codigoLotericaCaixa tem mais de 6 dígitos: ${codigo}`);
+  return `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/${c.padStart(6, '0')}`;
+};
+
+// Link do botão "comprar cota": link manual (linkBoloesCaixa) > página da lotérica pelo código > portal oficial.
+export const linkCota = (p) => (p.linkBoloesCaixa || linkBoloesLoterica(p.codigoLotericaCaixa) || PORTAL_CAIXA);
 
 const soCaixa = (url) => /^https:\/\/([a-z0-9-]+\.)*caixa\.gov\.br\//i.test(url);
 
@@ -28,7 +39,7 @@ export function blocoParceiro(p, { variante = 'boloes' } = {}) {
   if (!parceiroAtivo(p)) return '';
   const cota = linkCota(p);
   if (!soCaixa(cota)) throw new Error(`parceiro.linkBoloesCaixa precisa ser um endereço oficial da CAIXA (*.caixa.gov.br): ${cota}`);
-  const direto = Boolean(p.linkBoloesCaixa);
+  const direto = linkCota(p) !== PORTAL_CAIXA;
   const mapa = linkMapa(p);
   const local = [p.endereco, p.cidade].filter(Boolean).join(' — ');
 
@@ -39,13 +50,13 @@ export function blocoParceiro(p, { variante = 'boloes' } = {}) {
   </ul>`;
 
   const botoes = `<div class="acoes">
-    <a class="btn btn-primario" href="${esc(cota)}" target="_blank" rel="noopener nofollow" data-evento="cota-caixa">Comprar cota no Loterias CAIXA</a>
+    <a class="btn btn-primario" href="${esc(cota)}" target="_blank" rel="noopener nofollow" data-evento="cota-caixa">${direto ? 'Ver bolões no Loterias CAIXA' : 'Comprar cota no Loterias CAIXA'}</a>
     ${p.whatsapp ? `<a class="btn btn-whats" href="${zap(p.whatsapp, 'Olá! Vim pelo Pimba e quero saber dos bolões desta semana.')}" target="_blank" rel="noopener">Ver bolões da semana no WhatsApp</a>` : ''}
     ${p.grupoWhatsapp ? `<a class="btn btn-sec" href="${esc(p.grupoWhatsapp)}" target="_blank" rel="noopener">Entrar no grupo de avisos</a>` : ''}
   </div>`;
 
   const dicaPortal = direto
-    ? ''
+    ? `<p class="small">O botão abre direto os bolões da ${esc(p.nome)} no portal oficial da CAIXA. Lá você escolhe a loteria (Mega-Sena, Lotofácil, Quina…) e o bolão.</p>`
     : `<p class="small">No portal ou no app Loterias CAIXA, entre em <strong>Bolões</strong> e escolha a <strong>${esc(p.nome)}</strong>${p.cidade ? ` (${esc(p.cidade)})` : ''}.</p>`;
 
   const ident = [p.razaoSocial, p.cnpj && `CNPJ ${p.cnpj}`].filter(Boolean).join(', ');
@@ -76,9 +87,9 @@ export function blocoParceiro(p, { variante = 'boloes' } = {}) {
   ${botoes}
   <h3>Como comprar sua cota</h3>
   <ol class="passos">
-    <li>Toque em <strong>Comprar cota no Loterias CAIXA</strong>. Você vai para o portal oficial da CAIXA (ou use o app Loterias CAIXA).</li>
+    <li>Toque em <strong>${direto ? 'Ver bolões no Loterias CAIXA' : 'Comprar cota no Loterias CAIXA'}</strong>. Você vai para ${direto ? `a página de bolões da ${esc(p.nome)} no portal oficial da CAIXA` : 'o portal oficial da CAIXA (ou use o app Loterias CAIXA)'}.</li>
     <li>Entre com sua conta${direto ? '' : `, abra <strong>Bolões</strong> e escolha a <strong>${esc(p.nome)}</strong>`}.</li>
-    <li>Escolha o bolão e a quantidade de cotas e pague no próprio portal.</li>
+    <li>Escolha a loteria, o bolão e a quantidade de cotas e pague no próprio portal.</li>
     <li>O recibo da cota fica na sua conta. É ele que garante o seu prêmio.</li>
   </ol>
   <p class="small">Prefere ir pessoalmente? Compre no balcão da lotérica e leve o recibo na hora.</p>

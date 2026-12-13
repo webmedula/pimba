@@ -12,8 +12,6 @@ const ler = (rota) => readFileSync(`dist${rota}index.html`, 'utf8');
 const temAdsense = (html) => html.includes('adsbygoogle');
 
 test('versão 1.7.2', () => {
-  assert.equal(SITE.versao, '1.7.2');
-  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, '1.7.2');
   assert.match(readFileSync('CHANGELOG.md', 'utf8'), /^## v1\.7\.2 — /m);
 });
 

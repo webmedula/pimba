@@ -3,7 +3,7 @@
 export const SITE = {
   nome: 'Pimba',
   url: 'https://pimba.com.br',
-  versao: '1.7.2',
+  versao: '1.8.0',
   slogan: 'Resultados das loterias, conferidor e bolões — sem enrolação.',
   // E-mail de contato (páginas Contato, Sobre, Privacidade e Termos). Precisa receber mensagens de verdade:
   // no Cloudflare, Email > Email Routing, encaminhe contato@pimba.com.br para a sua caixa pessoal.
@@ -28,8 +28,11 @@ export const SITE = {
     horario: '', // ex.: seg a sáb 10h–22h, dom 14h–20h  (falta confirmar)
     whatsapp: '', // só números com DDI, ex.: 5562999999999  (falta)
     email: 'sortemilionaria@uol.com.br',
-    // Link direto dos bolões da lotérica no Loterias CAIXA. Vazio = botão abre o portal oficial
-    // com a instrução "entre em Bolões e escolha a lotérica". Só aceita endereços *.caixa.gov.br.
+    // v1.8.0: código da lotérica no portal Loterias CAIXA (campo "Lotéricas" da busca de bolões:
+    // "8414 - ... - SORTE MILIONARIA LOTERIAS"). Gera o link .../silce-web/#/bolao-caixa/008414,
+    // que abre só os bolões desta lotérica. Vazio = botão abre o portal com a instrução de escolher a lotérica.
+    codigoLotericaCaixa: '008414',
+    // Link manual dos bolões (substitui o do código, se preenchido). Só aceita endereços *.caixa.gov.br.
     linkBoloesCaixa: '',
     grupoWhatsapp: '', // link do grupo/comunidade de avisos de bolões da lotérica (falta)
     agenciaVinculacao: '1575', // uso interno, não aparece no site
