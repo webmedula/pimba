@@ -1,5 +1,15 @@
 # Changelog — Pimba
 
+## v1.8.0 — 2026-12-13
+Link direto para os bolões da lotérica parceira.
+- O botão da lotérica parceira (home e `/boloes/`) agora abre direto a página de bolões da Sorte Milionária no portal Loterias CAIXA: `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/008414`. Antes abria a página inicial do portal e o cliente tinha de procurar a lotérica
+- O código vem do campo "Lotéricas" da busca de bolões do portal (8414). O portal usa o código com 6 dígitos na rota `#/bolao-caixa/<código>`, o mesmo formato que outras lotéricas divulgam nas redes sociais
+- Novo campo `parceiro.codigoLotericaCaixa` em `src/config.js`; `linkBoloesCaixa` continua valendo como link manual e tem prioridade. Só aceita endereço `*.caixa.gov.br`, como antes
+- Com o link direto, o botão vira "Ver bolões no Loterias CAIXA" e o passo a passo diz para escolher a loteria (Mega-Sena, Lotofácil…) na própria página da lotérica. Não foi encontrado link público por loteria (o portal não divulga rota para filtrar a modalidade)
+- O nome "Neo Broker" (cadastro da lotérica na CAIXA) continua fora do site (teste garante). Ele pode aparecer na página da CAIXA, que não é do Pimba
+- No app Android nada muda: o bloco de compra continua escondido
+- 4 testes novos
+
 ## v1.7.2 — 2026-12-10
 Revisão do AdSense: em 10/12/2026 o site continuava "Requer atenção", agora com um motivo só, "anúncios veiculados pelo Google em telas com conteúdo replicado". O "conteúdo de baixo valor" saiu da lista depois da v1.7.0.
 - **Causa que sobrou:** a home e as páginas de resultado de cada loteria (`/resultados/<loteria>/`) estavam no Google e com o script do AdSense, mas o conteúdo principal delas é o resultado da CAIXA (a página da loteria repete o último concurso, que já estava `noindex` e sem anúncio). As estatísticas de cada loteria também são, na maior parte, tabelas feitas com os dados da CAIXA
