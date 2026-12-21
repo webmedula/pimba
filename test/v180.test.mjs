@@ -11,8 +11,6 @@ const ler = (rota) => readFileSync(`dist${rota}index.html`, 'utf8');
 const LINK = 'https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/008414';
 
 test('versão 1.8.0', () => {
-  assert.equal(SITE.versao, '1.8.0');
-  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, '1.8.0');
   assert.match(readFileSync('CHANGELOG.md', 'utf8'), /^## v1\.8\.0 — /m);
 });
 

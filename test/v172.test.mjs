@@ -15,9 +15,9 @@ test('versão 1.7.2', () => {
   assert.match(readFileSync('CHANGELOG.md', 'utf8'), /^## v1\.7\.2 — /m);
 });
 
-test('home, resultado e estatísticas de cada loteria sem anúncio (dados da CAIXA)', () => {
+test('home e estatísticas de cada loteria sem anúncio (dados da CAIXA)', () => {
   assert.ok(!temAdsense(ler('/')));
-  for (const l of LOTERIAS) assert.ok(!temAdsense(ler(`/resultados/${l.slug}/`)), `resultado ${l.slug}`);
+  // v1.9.0: a página do último resultado de cada loteria voltou a ter anúncio (teste em v190.test.mjs)
   for (const d of readdirSync('dist/estatisticas', { withFileTypes: true }).filter((e) => e.isDirectory())) {
     assert.ok(!temAdsense(ler(`/estatisticas/${d.name}/`)), `estatísticas ${d.name}`);
   }
@@ -36,5 +36,5 @@ test('página sem anúncio perde também os espaços de anúncio, mesmo com ID d
 });
 
 test('Sobre e Privacidade dizem onde o anúncio aparece', () => {
-  for (const r of ['/sobre/', '/privacidade/']) assert.match(ler(r), /só nos artigos do blog e na página de chances/);
+  for (const r of ['/sobre/', '/privacidade/']) assert.match(ler(r), /só nos artigos do blog, na página de chances/);
 });
