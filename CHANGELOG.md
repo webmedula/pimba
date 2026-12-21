@@ -1,5 +1,14 @@
 # Changelog — Pimba
 
+## v1.9.0 — 2026-12-21
+Anúncio volta, aos poucos, depois da aprovação no AdSense.
+- Em dezembro de 2026 o pimba.com.br passou de "Requer atenção" para "Pronto" no AdSense, depois da v1.7.2
+- **Primeiro passo:** o script do AdSense volta só na página do último resultado de cada loteria (`/resultados/<loteria>/`). Ela tem conteúdo escrito pelo Pimba além dos números da CAIXA: análise do concurso, história da loteria, perguntas frequentes e a tabela de quanto custa jogar com mais números
+- Continuam sem anúncio: a home, as estatísticas de cada loteria, os concursos antigos (`noindex`), as ferramentas, as páginas institucionais e a página de bolões. O bloco da lotérica parceira não aparece nas páginas de resultado
+- Sobre e Privacidade atualizados com os lugares onde o anúncio aparece
+- Próximo passo, se o site continuar "Pronto" por 2 a 3 semanas: avaliar as estatísticas de cada loteria
+- 4 testes novos
+
 ## v1.8.0 — 2026-12-13
 Link direto para os bolões da lotérica parceira.
 - O botão da lotérica parceira (home e `/boloes/`) agora abre direto a página de bolões da Sorte Milionária no portal Loterias CAIXA: `https://www.loteriasonline.caixa.gov.br/silce-web/#/bolao-caixa/008414`. Antes abria a página inicial do portal e o cliente tinha de procurar a lotérica
